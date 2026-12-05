@@ -165,3 +165,12 @@ voice-sample. It runs with 16 voices, data cache off and then on, after the
 six tests of ways A and B, so the program now prints eight lines. It is
 assembled but not yet run.
 
+
+### 2026-12-04 physical calibration
+
+The 16-voice lookup-table run with the data cache on used about 75% of a
+buffer interval on the A3500. The multiply-based 16-voice rows gave invalid
+timings. The subsequent piano run tested the lookup method against Paula's
+actual deadline with the score and display running.
+
+[Calibration and playback results](../research/a3500-piano-hardware.md)

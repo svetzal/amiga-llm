@@ -195,6 +195,11 @@ with the app's own configuration of the machine as the core's content
 `piano3500-playthrough-4k.mp4` as the master, in `runs/video3500/`. It
 writes the image first if `build/piano3500/piano3500.hdf` is missing.
 
+On the physical A3500, the lookup-table piano played 16 simultaneous
+voices through the opening of Chopin with zero late buffers. The direct-boot
+ZuluSCSI demo uses that mixer. See the
+[hardware results and demo build](research/a3500-piano-hardware.md).
+
 `amiga-env run` and the machine commands set `HOME` to `runs/home/` so
 Amiberry's settings, ROM path, save states and screenshots stay inside the
 project. See [`research/emulator.md`](research/emulator.md).

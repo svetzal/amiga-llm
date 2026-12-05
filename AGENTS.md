@@ -120,6 +120,10 @@ the samples at 16 kHz or more instead of 11,025 Hz (14.8 MB); `make
 piano3500-16k`, `piano3500-16k-image` and `piano3500-16k-video` build it
 into `runs/exp006-16k/`, `build/piano3500-16k/` and `runs/video3500-16k/`.
 
+On 2026-12-04 Stacey ran the piano from a ZuluSCSI on the built-in SCSI
+bus. The 16-voice lookup mixer passed the hardware timing test. See the
+[hardware run and demo recipe](research/a3500-piano-hardware.md).
+
 ### a3000-dev: the A3000 as a development machine
 
 The same A3000 profile, booting a system built from

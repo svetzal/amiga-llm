@@ -1118,8 +1118,12 @@ CPU: EXP-005 measured about 1.1% of the CPU a voice for the old 5- to
 6-instruction loop. This one is about three times as long. `mixbench.s` way
 C will measure it. `pan_width = 0` (14 instructions) is a fallback.
 
-## Not done
+## 2026-12-04 physical result and demo
 
-- Steps 4 and 5: the 68030 player, and the real machine.
-- Stacey's listening (hypotheses 2 and 4).
-- The binary tables for the 68030 (`instrument.json` holds their contents).
+The lookup mixer reached 16 sounding voices on the A3500 and supplied all
+1,100 buffers in the Chopin qualification passage. The original host and
+68030 comparison above covers the interpolating mixer. The demo uses a
+quantized sample bank and a different mixer. Its full-song hardware run
+and Stacey's listening assessment remain open.
+
+[Hardware measurements, trade-offs and demo build](../research/a3500-piano-hardware.md)
