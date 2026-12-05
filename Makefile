@@ -4,7 +4,7 @@
 UV  ?= uv
 ENV := $(UV) run --quiet amiga-env
 
-.PHONY: help tools toolchain media media-verify doctor a500 a3000 a3500 a3000-dev system hello mixbench piano piano3500 piano3500-run piano3500-image piano3500-16k piano3500-16k-image piano3500-16k-video piano-disk piano-video piano3500-video guard test lint
+.PHONY: help tools toolchain media media-verify doctor a500 a3000 a3500 a3000-dev system hello mixbench piano piano3500 piano3500-run piano3500-image piano3500-16k piano3500-16k-image piano3500-16k-video piano-disk piano-video piano3500-video woc woc-fonts woc-slides woc-piano guard test lint
 
 SYSTEM ?= a3000-dev
 PIECES ?= nocturne-op9-2 bwv846
@@ -35,6 +35,10 @@ help:
 	@echo "                   the same for the 16 kHz edition: runs/exp006-16k,"
 	@echo "                   build/piano3500-16k/piano3500.hdf, runs/video3500-16k"
 	@echo "                   (the videos take SECONDS=, STEPS= and OUT=)"
+	@echo "make woc           the World of Commodore Workbench 2.1 image for the A3500,"
+	@echo "                   build/woc/a3500-woc.hdf: the slides and the piano in a WOC drawer"
+	@echo "make woc-fonts, woc-slides, woc-piano"
+	@echo "                   its parts: build/woc-slides/*.fnt, build/woc/Slides, build/woc/Piano"
 	@echo "make guard         fail if git tracks licensed media or .env"
 	@echo "make test          lint and run the host-side tests"
 
@@ -103,6 +107,24 @@ piano3500-16k-image:
 
 piano3500-16k-video:
 	$(ENV) piano3500-video examples/piano3500-16k/piano.toml --out runs/video3500-16k $(VIDEO)
+
+WOC_FONTS := examples/woc-slides/fonts/AtkinsonHyperlegible
+
+woc-fonts:
+	$(ENV) font $(WOC_FONTS)-Bold.ttf 32 build/woc-slides/title.fnt
+	$(ENV) font $(WOC_FONTS)-Regular.ttf 21 build/woc-slides/body.fnt
+	$(ENV) font $(WOC_FONTS)-Bold.ttf 27 build/woc-slides/big.fnt
+	$(ENV) font $(WOC_FONTS)-Regular.ttf 15 build/woc-slides/small.fnt
+
+woc-slides: woc-fonts
+	$(ENV) asm examples/woc-slides/slides.s -I build/woc-slides -I examples/woc-slides -o build/woc/Slides
+
+woc-piano:
+	$(ENV) piano3500-drawer examples/piano3500/piano.toml build/woc/Piano --name Piano
+
+woc: woc-slides woc-piano
+	$(ENV) system build a3500-wb21
+	$(ENV) system export a3500-wb21 build/woc/a3500-woc.hdf --system-size 100 --work-size 100
 
 guard:
 	$(ENV) guard

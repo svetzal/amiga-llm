@@ -119,10 +119,24 @@ its screen (EXP-004's, with the rotation, keys and filter key).
 image for the BlueSCSI that boots Kickstart 2.04 straight into the piano
 (DOS1, the ROM's FFS; no Workbench), and boots it through Amiberry's A3000
 SCSI controller to check it. The image holds the samples and scores:
-keep it out of git. A second edition, `examples/piano3500-16k/`, stores
+keep it out of git. `amiga-env piano3500-drawer` writes the same files
+into a folder for a Workbench drawer (no startup-sequence). A second
+edition, `examples/piano3500-16k/`, stores
 the samples at 16 kHz or more instead of 11,025 Hz (14.8 MB); `make
 piano3500-16k`, `piano3500-16k-image` and `piano3500-16k-video` build it
 into `runs/exp006-16k/`, `build/piano3500-16k/` and `runs/video3500-16k/`.
+
+`make woc` builds `build/woc/a3500-woc.hdf`, Workbench 2.1 for the A3500
+with a WOC drawer for World of Commodore: the slideshow
+(`examples/woc-slides/`, its fonts made by `amiga-env font`) and the
+piano, each started from its icon. `systems/a3500-wb21.toml` copies them
+from `build/woc/` with a `project` layer. Both programs take Workbench's
+startup message and reply it when they end; the player makes its icon's
+drawer current, because Workbench does not. A right click ends the
+slideshow; Esc or Q ends the piano. Seen on the `a3500-wb21` machine
+(2026-12-05), each started from WBStartup: the slideshow ran and its right
+click returned to Workbench, and the piano showed its screen, played, and
+Esc returned to Workbench.
 
 On 2026-12-04 Stacey ran the piano from a ZuluSCSI on the built-in SCSI
 bus. The 16-voice lookup mixer passed the hardware timing test. See the

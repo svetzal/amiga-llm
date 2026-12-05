@@ -1,0 +1,6 @@
+; Places the World of Commodore drawer beside the Installer's drawers, and
+; its two icons inside it.
+
+Install2.1:C/IconPos >NIL: "SYS:WOC" 442 4
+Install2.1:C/IconPos >NIL: "SYS:WOC/Slides" 20 10
+Install2.1:C/IconPos >NIL: "SYS:WOC/Piano" 120 10

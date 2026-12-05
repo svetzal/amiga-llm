@@ -66,3 +66,39 @@ name = "finish-install"
 script = "systems/a3500-wb21/finish-install"
 disks = ["adf/2.1/install.adf"]
 timeout = 120
+
+# ---- The World of Commodore drawer ------------------------------------------
+# WOC holds the slideshow (examples/woc-slides) and the A3500 piano
+# (examples/piano3500), each started from its icon. The icons are 2.1's own:
+# the Utilities drawer's for WOC, Display's (a picture on a monitor) for
+# Slides and Sound's (a speaker) for Piano. `make woc` builds the programs
+# into build/woc/ before this system.
+
+[[layer]]
+type = "dirs"
+paths = ["WOC"]
+
+[[layer]]
+type = "copy"
+media = "adf/2.1/workbench.adf"
+files = { "Utilities.info" = "WOC.info", "Utilities/Display.info" = "WOC/Slides.info" }
+
+[[layer]]
+type = "copy"
+media = "adf/2.1/extras.adf"
+files = { "Prefs/Sound.info" = "WOC/Piano.info" }
+
+# The programs, built by `make woc-slides` and `make woc-piano`. The piano's
+# data (piano.tab, samples.bin, title.ilbm, scores/, Credits) goes in WOC
+# beside its program: Workbench starts a program in its icon's drawer, and
+# files with no icon do not show.
+[[layer]]
+type = "project"
+files = { "build/woc/Slides" = "WOC/Slides", "build/woc/Piano" = "WOC" }
+
+[[layer]]
+type = "amiga"
+name = "woc-icons"
+script = "systems/a3500-wb21/woc-icons"
+disks = ["adf/2.1/install.adf"]
+timeout = 120
