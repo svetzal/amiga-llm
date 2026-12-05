@@ -55,6 +55,19 @@ settings = [
 ]
 purpose = "boot the A3500 prototype (Kickstart 2.04, Workbench 2.1, 16 MB fast)"
 
+# The A3500 booting the Workbench 2.1 system built from systems/a3500-wb21.toml
+# as DH0: (System:). Build it with `amiga-env system build a3500-wb21`.
+[machines.a3500-wb21]
+model = "A3000"
+kickstart = "rom/forever/amiga-os-204-a3000.rom"
+system = "a3500-wb21"
+settings = [
+  "ntsc=true", "a3000mem_size=16",
+  "cpu_speed=real", "cpu_multiplier=7", "cpu_data_cache=true",
+  "sound_max_buff=8192",
+]
+purpose = "boot the A3500 with the Workbench 2.1 system"
+
 # The A3000 as a development machine: the system built from
 # systems/a3000-dev.toml boots as DH0: (System:), and the project's work/
 # folder is Work:. Build it with `make system`; boot it with `make a3000-dev`.

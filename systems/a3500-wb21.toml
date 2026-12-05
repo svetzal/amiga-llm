@@ -1,0 +1,68 @@
+# Workbench 2.1 for the A3500 (Kickstart 2.04 in ROM): the system Stacey
+# boots from the BlueSCSI. Built into
+# runs/systems/a3500-wb21/ by `amiga-env system build a3500-wb21`.
+#
+# The OS layers make the copies of the 2.1 Installer's hard-disk install
+# (Install2.1:Install 2.1/Install 2.1), in its order, with these answers:
+# English, no printer drivers (its printer choice defaults to none), and the
+# fonts. Its other steps do nothing on a new disk: there are no old startup
+# files to move, no old monitors or DOSDrivers to update, no A2232 serial
+# driver and no A2090A controller. Files keep the protection bits, dates and
+# comments of their floppies, as the Installer's copyfiles keeps them.
+
+description = "Workbench 2.1 for the A3500"
+machine = "a3500"
+
+# "make some new drawers"
+[[layer]]
+type = "dirs"
+paths = [
+  "Prefs", "Prefs/Env-Archive", "Prefs/Env-Archive/Sys", "Fonts", "Expansion",
+  "WBStartup", "Locale", "Locale/Catalogs", "Locale/Languages", "Locale/Countries",
+  "Devs", "Devs/Monitors", "Storage", "Storage/DOSDrivers", "Storage/Printers",
+  "Storage/Monitors", "Storage/Keymaps",
+]
+
+# "now copy the Workbench disk": (all) of it.
+[[layer]]
+type = "unpack"
+media = "adf/2.1/workbench.adf"
+
+# The Extras disk: its root icons, Tools, Prefs, the Storage drawer icons,
+# the monitors and DOSDrivers into Storage, and the keymaps into Devs.
+[[layer]]
+type = "copy"
+media = "adf/2.1/extras.adf"
+files = { "Disk.info" = "Disk.info", "Prefs.info" = "Prefs.info", "Storage.info" = "Storage.info", "Tools.info" = "Tools.info", "Tools" = "Tools", "Prefs" = "Prefs", "Storage/DOSDrivers.info" = "Storage/DOSDrivers.info", "Storage/Keymaps.info" = "Storage/Keymaps.info", "Storage/Monitors.info" = "Storage/Monitors.info", "Storage/Printers.info" = "Storage/Printers.info", "Storage/Monitors" = "Storage/Monitors", "Storage/DOSDrivers" = "Storage/DOSDrivers", "Storage/Keymaps" = "Devs/Keymaps" }
+
+# "now copy the Locale disk": every country, and for English no .language
+# file (English is built in) but its catalogs.
+[[layer]]
+type = "copy"
+media = "adf/2.1/locale.adf"
+files = { "Countries" = "Locale/Countries", "Catalogs/english/Sys" = "Locale/Catalogs/english/Sys" }
+
+# "now copy the Fonts disk": (all) of it.
+[[layer]]
+type = "unpack"
+media = "adf/2.1/fonts.adf"
+into = "Fonts"
+exclude = ["Disk.info"]
+
+# The Install disk: the "(hd|bru)#?" files of HDTools into Tools, and
+# HDTools/S into S. The Installer updates L:FastFileSystem only when the
+# system has one, and the Workbench disk has none. It is added here because
+# the export stores it in the image's Rigid Disk Block, as HDToolBox does.
+# Last, the Update drawer's Disk.info replaces the one copied before.
+[[layer]]
+type = "copy"
+media = "adf/2.1/install.adf"
+files = { "HDTools/HDBackup" = "Tools/HDBackup", "HDTools/HDBackup.help" = "Tools/HDBackup.help", "HDTools/HDBackup.info" = "Tools/HDBackup.info", "HDTools/HDToolBox" = "Tools/HDToolBox", "HDTools/HDToolBox.info" = "Tools/HDToolBox.info", "HDTools/BRU" = "Tools/BRU", "HDTools/S" = "S", "L/FastFileSystem" = "L/FastFileSystem", "Update/Disk.info" = "Disk.info" }
+
+# The Installer's last step, on the machine: IconPos for the drawer icons.
+[[layer]]
+type = "amiga"
+name = "finish-install"
+script = "systems/a3500-wb21/finish-install"
+disks = ["adf/2.1/install.adf"]
+timeout = 120

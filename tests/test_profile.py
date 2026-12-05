@@ -52,6 +52,23 @@ def test_the_a3500_is_an_ntsc_a3000_at_25_mhz_on_kickstart_2_04_and_workbench_2_
     ]
 
 
+def test_the_a3500_wb21_is_the_same_a3500_booting_its_built_workbench_2_1_as_dh0():
+    args = machine_args(MACHINES["a3500-wb21"], media=MEDIA, root=Path("/project"))
+
+    assert _value(args, "--model") == "A3000"
+    assert _value(args, "-r") == "/project/media/rom/forever/amiga-os-204-a3000.rom"
+    assert "-0" not in args
+    assert _settings(args) == [
+        "ntsc=true",
+        "a3000mem_size=16",
+        "cpu_speed=real",
+        "cpu_multiplier=7",
+        "cpu_data_cache=true",
+        "sound_max_buff=8192",
+        "filesystem2=rw,DH0:System:/project/runs/systems/a3500-wb21,0",
+    ]
+
+
 def test_the_a3000_dev_boots_its_built_system_as_dh0_and_work_as_dh1():
     args = machine_args(MACHINES["a3000-dev"], media=MEDIA, root=Path("/project"))
 
@@ -80,8 +97,8 @@ def test_the_a3000_dev_060_runs_the_same_system_on_a_68060_with_its_fpu_and_mmu(
     assert "filesystem2=rw,DH0:System:/project/runs/systems/a3000-dev,0" in settings
 
 
-def test_amiga_llm_defines_its_five_machines():
-    assert list(MACHINES) == ["a500", "a3000", "a3500", "a3000-dev", "a3000-dev-060"]
+def test_amiga_llm_defines_its_six_machines():
+    assert list(MACHINES) == ["a500", "a3000", "a3500", "a3500-wb21", "a3000-dev", "a3000-dev-060"]
 
 
 @pytest.mark.parametrize("name", MACHINES)

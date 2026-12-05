@@ -1,0 +1,14 @@
+; The last step of the 2.1 Installer's hard-disk install, which needs the
+; Amiga: IconPos places the drawer icons. Each call is the Installer's, with
+; its target, SYS:, written out. IconPos comes from the Install disk's C
+; drawer, mounted here as Install2.1:.
+
+Install2.1:C/IconPos >NIL: "SYS:Prefs" 20 18
+Install2.1:C/IconPos >NIL: "SYS:Utilities" 98 4
+Install2.1:C/IconPos >NIL: "SYS:Tools" 98 38
+Install2.1:C/IconPos >NIL: "SYS:System" 184 4
+Install2.1:C/IconPos >NIL: "SYS:WBStartup" 184 38
+Install2.1:C/IconPos >NIL: "SYS:Devs" 270 4
+Install2.1:C/IconPos >NIL: "SYS:Storage" 270 38
+Install2.1:C/IconPos >NIL: "SYS:Expansion" 356 4
+Install2.1:C/IconPos >NIL: "SYS:Trashcan" 356 38

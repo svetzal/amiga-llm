@@ -97,7 +97,11 @@ piano with several velocity layers and software-mixed voices. Boot it with
 
 Programs for it are prototyped as if they boot from the BlueSCSI: a hard
 disk image in the emulator, which an RDB image (`amiga-env system export`)
-can become on its SD card. No system for it is built yet. Amiberry's
+can become on its SD card. `systems/a3500-wb21.toml` builds Workbench 2.1
+as the 2.1 Installer's hard-disk install would (English, no printer
+drivers); the `a3500-wb21` machine
+boots it. `amiga-env system export a3500-wb21 OUT.hdf` writes its image,
+which boots to Workbench on this profile (2026-12-05). Amiberry's
 68030 timing, with its caches, is approximate: timing claims for this
 machine are checked on the real one. The profile runs the CPU at 25.06 MHz
 (`cpu_multiplier=7`) with the data cache emulated; see EXP-005.
