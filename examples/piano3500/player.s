@@ -20,6 +20,11 @@
 ;   player RUN NAME  one piece, scores/NAME.score, with no screen; RUN is a
 ;                    number the host waits for.
 ;
+; From its Workbench icon it shows the screen, as `player` does. Workbench
+; does not change a program's current directory: the player makes the
+; icon's drawer (the startup message's first lock) current, so its files
+; are found beside it, and puts the old one back when it ends.
+;
 ; It loads piano.tab and samples.bin (tools/amiga_env/piano/m68k3500.py),
 ; and for the screen title.ilbm and scores/index (one line a piece: its
 ; name, a space, its title) with every score at the start. The test build
@@ -76,6 +81,7 @@ _LVOAllocMem        equ -198
 _LVOFreeMem         equ -210
 _LVOAvailMem        equ -216
 _LVOFindTask        equ -294
+_LVOWaitPort        equ -384
 _LVOSetSignal       equ -306
 _LVOWait            equ -318
 _LVOSignal          equ -324
@@ -90,6 +96,7 @@ _LVOOpenLibrary     equ -552
 _LVOCacheControl    equ -648
 _LVOOpen            equ -30         ; dos
 _LVOClose           equ -36
+_LVOCurrentDir      equ -126
 _LVORead            equ -42
 _LVOWrite           equ -48
 _LVOSeek            equ -66
@@ -111,6 +118,12 @@ _LVOMakeScreen      equ -384
 _LVORethinkDisplay  equ -396
 
 ExecBase        equ 4
+; NDU 3.1 dos/dosextens.i: TC_SIZE 92, MP_SIZE 34.
+pr_MsgPort      equ 92
+pr_CLI          equ 172
+; NDU 3.1 workbench/startup.i: MN_SIZE 20.
+sm_ArgList      equ 36
+wa_Lock         equ 0
 VBlankFrequency equ 530
 MEMF_PUBLIC     equ 1
 MEMF_CHIP       equ 2
@@ -338,6 +351,9 @@ OLDINT          rs.l 1
 INSTALLED       rs.l 1
 CACR            rs.l 1
 SCREEN          rs.l 1          ; 1: the screen; 0: one piece from the command line
+WBMSG           rs.l 1          ; Workbench's startup message, or 0 from the Shell
+OLDDIR          rs.l 1          ; the current directory before the icon's drawer
+DIRSET          rs.l 1          ; 1 once the icon's drawer is current
 TABLES          rs.l 1
 TABLES_SIZE     rs.l 1
 SAMPLES         rs.l 1
@@ -424,6 +440,18 @@ start:
         bpl.s   .clrs
         move.l  ExecBase.w,a6
         move.l  a6,EXECBASE(a5)
+        sub.l   a1,a1
+        jsr     _LVOFindTask(a6)
+        move.l  d0,a3
+        tst.l   pr_CLI(a3)
+        bne.s   .shell
+        lea     pr_MsgPort(a3),a0       ; from Workbench: take its startup message
+        jsr     _LVOWaitPort(a6)
+        lea     pr_MsgPort(a3),a0
+        jsr     _LVOGetMsg(a6)
+        move.l  d0,WBMSG(a5)
+        moveq   #0,d2                   ; and no command line: the screen
+.shell:
         moveq   #-1,d0
         move.l  d0,SIGBIT(a5)
         lea     STATUS.w,a0
@@ -451,7 +479,17 @@ start:
         jsr     _LVOOpenLibrary(a6)
         move.l  d0,DOSBASE(a5)
         beq     failed
-
+        move.l  WBMSG(a5),d0            ; from Workbench: the icon's drawer
+        beq.s   .dir
+        move.l  d0,a0
+        move.l  sm_ArgList(a0),a0
+        move.l  wa_Lock(a0),d1
+        move.l  DOSBASE(a5),a6
+        jsr     _LVOCurrentDir(a6)
+        move.l  d0,OLDDIR(a5)
+        move.l  #1,DIRSET(a5)
+        move.l  EXECBASE(a5),a6
+.dir:
         lea     timername(pc),a0
         moveq   #0,d0
         lea     timereq,a1
@@ -655,9 +693,21 @@ cleanup:
 .notimer:
         move.l  DOSBASE(a5),d0
         beq.s   .out
-        move.l  d0,a1
+        tst.l   DIRSET(a5)              ; the old current directory back
+        beq.s   .close
+        move.l  d0,a6
+        move.l  OLDDIR(a5),d1
+        jsr     _LVOCurrentDir(a6)
+        move.l  DOSBASE(a5),d0
+        move.l  EXECBASE(a5),a6
+.close: move.l  d0,a1
         jsr     _LVOCloseLibrary(a6)
-.out:   move.l  d7,d0
+.out:   move.l  WBMSG(a5),d0            ; replied under Forbid, so Workbench
+        beq.s   .ret                    ; cannot unload the player before it returns
+        jsr     _LVOForbid(a6)
+        move.l  d0,a1
+        jsr     _LVOReplyMsg(a6)
+.ret:   move.l  d7,d0
         movem.l (sp)+,d2-d7/a2-a6
         rts
 
