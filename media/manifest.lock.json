@@ -199,6 +199,15 @@
     "origin": "ADF/Workbench3.2.adf",
     "licence": "AmigaOS 3.2 CD-ROM"
   },
+  "aminet/pt23d.lha": {
+    "kind": "file",
+    "sha256": "1c8619ea6d253cb1af0d23f7fb9fc959057e12f1d99b5b13cb6489c1e169d649",
+    "size": 119168,
+    "url": "https://m68k.aminet.net/mus/edit/pt23d.lha",
+    "download_sha256": "1c8619ea6d253cb1af0d23f7fb9fc959057e12f1d99b5b13cb6489c1e169d649",
+    "licence": "Public Domain (ProTracker 2.3D, per its PT.HELP)",
+    "optional": true
+  },
   "dev/ndu-3.1/disk1-autodocs.7z": {
     "kind": "file",
     "sha256": "f128bcf4148fa7861d696b3a6b1eeaf1e426f8032cf8f92f6b8f7d0b7761c486",

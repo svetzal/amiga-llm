@@ -561,3 +561,15 @@ dest = "adf/2.1/locale.adf"
 source = "amiga_forever"
 origin = "Shared/adf/amiga-os-210-locale.adf"
 licence = "Amiga Forever 10 Plus"
+
+# ---- Downloads: Aminet software for the A3500's Workbench 2.1 system ----
+
+# ProTracker 2.3D (Crayon, Detron and Duff, 1996), Aminet mus/edit/pt23d.
+# PT.HELP: "This program is Public Domain".
+[[download]]
+dest = "aminet/pt23d.lha"
+url = "https://m68k.aminet.net/mus/edit/pt23d.lha"
+sha256 = "1c8619ea6d253cb1af0d23f7fb9fc959057e12f1d99b5b13cb6489c1e169d649"
+size = 119168
+licence = "Public Domain (ProTracker 2.3D, per its PT.HELP)"
+optional = true

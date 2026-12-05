@@ -129,7 +129,10 @@ into `runs/exp006-16k/`, `build/piano3500-16k/` and `runs/video3500-16k/`.
 `make woc` builds `build/woc/a3500-woc.hdf`, Workbench 2.1 for the A3500
 with a WOC drawer for World of Commodore: the slideshow
 (`examples/woc-slides/`, its fonts made by `amiga-env font`) and the
-piano, each started from its icon. `systems/a3500-wb21.toml` copies them
+piano, each started from its icon, and ProTracker 2.3D (Aminet, public
+domain, a pinned download) in `WOC/ProTracker` with a `WOC/Mods` drawer
+for modules. ProTracker ran on the `a3500-wb21` machine (2026-12-05).
+`systems/a3500-wb21.toml` copies them
 from `build/woc/` with a `project` layer. Both programs take Workbench's
 startup message and reply it when they end; the player makes its icon's
 drawer current, because Workbench does not. A right click ends the

@@ -96,6 +96,21 @@ files = { "Prefs/Sound.info" = "WOC/Piano.info" }
 type = "project"
 files = { "build/woc/Slides" = "WOC/Slides", "build/woc/Piano" = "WOC" }
 
+# ProTracker 2.3D (Aminet mus/edit/pt23d, public domain) in WOC/ProTracker,
+# for playing MODs at the show; its PROTRACKER icon runs PT2.3D through
+# C:IconX. The doc's icon is left out: its default tool is MultiView, which
+# Workbench 2.1 does not have. WOC/Mods holds the modules to load from
+# ProTracker's disk operations.
+[[layer]]
+type = "copy"
+media = "aminet/pt23d.lha"
+files = { "PROTRACKER_23D" = "WOC/ProTracker", "PROTRACKER_23D.info" = "WOC/ProTracker.info" }
+exclude = ["PROTRACKER_23D/PT2.3D.DOC.info"]
+
+[[layer]]
+type = "dirs"
+paths = ["WOC/Mods"]
+
 [[layer]]
 type = "amiga"
 name = "woc-icons"
