@@ -19,7 +19,10 @@ sidecar files beside each host file: `NAME.uaem` holds one line,
 Amiberry reads and writes them; amigafs.py unpacks a disk to them and
 packs an image from them, so a file keeps its disk's attributes from the
 floppy to the emulator and on to an exported image. Every copy here takes
-a file's sidecar with it, under the file's new name.
+a file's sidecar with it, under the file's new name. A file with none, such
+as a program a `project` layer copies from build/, reads as `----rwed` in
+Amiberry and is packed so by amitools: readable, writable, executable and
+deletable.
 """
 
 import json
@@ -30,7 +33,7 @@ import time
 from pathlib import Path
 
 from . import amigafs, compress, media, profile, project, recipe, session
-from .recipe import Amiga, Copy, Dirs, File, Layer, MediaRef, Recipe, Unpack
+from .recipe import Amiga, Copy, Dirs, File, Layer, MediaRef, Project, Recipe, Unpack
 
 SYSTEMS = "systems"
 SIDECAR = amigafs.SIDECAR  # FS-UAE's attribute file, which Amiberry reads
@@ -83,10 +86,15 @@ def list_systems() -> None:
     if not found:
         print(f"no recipes in {recipes_dir()}")
     for name in found:
-        wanted = fingerprints(load(name))
+        rec = load(name)
         built = built_layers(name)
-        state = "built" if built == wanted else ("partly built" if built else "not built")
-        print(f"{name:<14} {state:<13} {load(name).description}")
+        try:
+            current = built == fingerprints(rec)
+        except SystemExit as error:  # an input is missing, such as a project's build product
+            print(f"{name:<14} {'not buildable':<13} {rec.description}: {error}")
+            continue
+        state = "built" if current else ("partly built" if built else "not built")
+        print(f"{name:<14} {state:<13} {rec.description}")
 
 
 def fingerprints(rec: Recipe) -> list[str]:
@@ -158,6 +166,9 @@ def _apply(layer: Layer, rec: Recipe, tree: Path, state: Path) -> None:
             for src, dst in files:
                 found = _existing(opened, src, source.media)
                 _copy_path(found, src, tree, dst, _lower(exclude), unz)
+        case Project(files=files):
+            for src, dst in files:
+                _copy_path(project_source(src), src, tree, dst, set(), False)
         case Dirs(paths=paths):
             for path in paths:
                 resolve(tree, path, create=True).mkdir(exist_ok=True)
@@ -388,8 +399,36 @@ def _existing(tree: Path, rel: str, what: str) -> Path:
 # ---- state -----------------------------------------------------------------------
 
 
+def project_source(rel: str) -> Path:
+    """A project layer's source, which must exist and stay inside the project."""
+    root = project.root().resolve()
+    path = root / rel
+    if not path.exists():
+        raise SystemExit(f"project layer: {rel} is missing; build it first")
+    if not path.resolve().is_relative_to(root):
+        raise SystemExit(f"project layer: {rel} leads outside the project")
+    return path
+
+
+def project_digests(rel: str) -> list[str]:
+    """`path digest` for a project file, or for every file in a project drawer
+    (its sidecars too), and `path/` for each drawer, so any change shows."""
+    source = project_source(rel)
+    if source.is_file():
+        return [f"{rel} {media.file_digest(source)}"]
+    found = []
+    for path in sorted(source.rglob("*")):
+        name = f"{rel}/{path.relative_to(source).as_posix()}"
+        if path.name in IGNORED:
+            continue
+        found.append(f"{name}/" if path.is_dir() else f"{name} {media.file_digest(path)}")
+    return found
+
+
 def _input_digests(layer: Layer) -> list[str]:
     digests = [_media_digest(ref.media) for ref in recipe.media_refs(layer)]
+    if isinstance(layer, Project):
+        digests += [d for src, _ in layer.files for d in project_digests(src)]
     if isinstance(layer, Amiga):
         script = project.root() / layer.script
         if not script.is_file():

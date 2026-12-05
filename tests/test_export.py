@@ -53,7 +53,8 @@ def test_staging_leaves_out_a_personal_file_and_its_sidecar(tmp_path):
 
 @pytest.fixture
 def built(tmp_path, monkeypatch):
-    """A built system with a script, a pure command, a keyfile and a filesystem."""
+    """A built system with a script, a pure command, a keyfile, a filesystem and a
+    program this project built."""
     (tmp_path / "amiga.toml").write_text("")
     monkeypatch.setenv("AMIGA_ENV_ROOT", str(tmp_path))
     (tmp_path / "media").mkdir()
@@ -62,12 +63,15 @@ def built(tmp_path, monkeypatch):
         archive.writestr("C/Assign", "pure")
         archive.writestr("L/FastFileSystem", "$VER: fs 47.4 (16.6.2020)\n")
         archive.writestr("mui.key", "key")
+    (tmp_path / "build").mkdir()
+    (tmp_path / "build" / "Slides").write_bytes(b"\x00\x00\x03\xf3")
     (tmp_path / "systems").mkdir()
     (tmp_path / "systems" / "t.toml").write_text(
         '[[layer]]\ntype = "copy"\nmedia = "sys.zip"\n'
         'files = { "S" = "S", "C" = "C", "L" = "L" }\n\n'
         '[[layer]]\ntype = "copy"\nmedia = "sys.zip"\n'
-        'files = { "mui.key" = "S/mui.key" }\npersonal = true\n'
+        'files = { "mui.key" = "S/mui.key" }\npersonal = true\n\n'
+        '[[layer]]\ntype = "project"\nfiles = { "build/Slides" = "WOC/Slides" }\n'
     )
     tree = system.build("t")
     script = uaem.Attributes("-s--rw-d", 15808, 162, 1111, "the boot script")
@@ -101,6 +105,19 @@ def test_an_export_keeps_attributes_and_leaves_out_the_keyfile(built):
     assert script.get_comment().get_unicode() == "the boot script"
     assert uaem.protect_text(pure.get_protect()) == "--p-rwed"
     assert "mui.key" not in [n.lower() for n in names]
+
+
+def test_a_program_the_project_built_is_packed_readable_writable_executable(built):
+    image = export.export("t", built / "t.hdf", system_mib=1, work_mib=1)
+    blkdev, volume = _volume(image, "DH0")
+
+    program = volume.get_path_name(FSString("WOC/Slides"))
+    data, meta = program.get_file_data(), program.meta_info
+    volume.close()
+    blkdev.close()
+
+    assert data == b"\x00\x00\x03\xf3"
+    assert uaem.protect_text(meta.get_protect()) == "----rwed"
 
 
 def test_the_rdb_holds_the_systems_filesystem_and_a_bootable_dh0(built):

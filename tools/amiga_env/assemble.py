@@ -6,6 +6,7 @@ vasm stores relocations as HUNK_DREL32 (RELOC32SHORT), a hunk type that only
 the 2.0 and later loader reads.
 """
 
+import re
 import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -13,6 +14,15 @@ from pathlib import Path
 from . import adf, project, toolchain
 
 VASM = "vasmm68k_mot"
+SYMBOL = re.compile(r"[A-Za-z_.][A-Za-z0-9_.]*")
+
+
+def parse_define(text: str) -> tuple[str, str]:
+    """`NAME` or `NAME=VALUE`, as `amiga-env asm -D` takes it; NAME alone is 1, as in vasm."""
+    name, sep, value = text.partition("=")
+    if not SYMBOL.fullmatch(name) or (sep and not value):
+        raise SystemExit(f"-D takes NAME or NAME=VALUE, not {text!r}")
+    return name, value if sep else "1"
 
 
 def vasm_args(
@@ -20,7 +30,7 @@ def vasm_args(
     source: Path,
     out: Path,
     include: Sequence[Path] = (),
-    defines: Mapping[str, int] | None = None,
+    defines: Mapping[str, int | str] | None = None,
 ) -> list[str]:
     """vasm's arguments; `include` folders are searched for INCLUDE and INCBIN files,
     and `defines` set symbols as -D does."""
@@ -50,7 +60,7 @@ def assemble(
     source: Path,
     out: Path,
     include: Sequence[Path] = (),
-    defines: Mapping[str, int] | None = None,
+    defines: Mapping[str, int | str] | None = None,
 ) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     args = vasm_args(toolchain.binary(VASM), source, out, include, defines)

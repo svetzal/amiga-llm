@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from amiga_env import cli
+from amiga_env import assemble, cli
 from amiga_env.cli import paths_outside
 from amiga_env.media import Manifest, Source
 from amiga_env.profile import Machine
@@ -105,3 +105,14 @@ def test_init_scaffolds_the_current_directory(tmp_path, monkeypatch):
     assert cli.main(["init"]) == 0
 
     assert (tmp_path / "amiga.toml").is_file()
+
+
+def test_asm_passes_include_folders_and_defines_to_the_assembler(monkeypatch):
+    calls = []
+    monkeypatch.setattr(assemble, "assemble", lambda *args: calls.append(args))
+
+    cli.main(["asm", "s.s", "-o", "b/s", "-I", "fonts", "-I", "src", "-D", "LOG", "-D", "N=3"])
+
+    assert calls == [
+        (Path("s.s"), Path("b/s"), [Path("fonts"), Path("src")], {"LOG": "1", "N": "3"})
+    ]

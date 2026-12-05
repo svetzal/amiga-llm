@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 from amiga_env.adf import folders, startup_sequence, xdftool_args
-from amiga_env.assemble import outputs, vasm_args
+from amiga_env.assemble import outputs, parse_define, vasm_args
 
 
 def _steps(args):
@@ -113,3 +113,16 @@ def test_each_folder_is_made_once_and_parents_first():
 def test_every_part_of_a_disk_path_must_suit_ofs(path):
     with pytest.raises(SystemExit):
         xdftool_args(Path("o.adf"), [(Path("/r/x"), path)], "v")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"), [("LOG", ("LOG", "1")), ("VOICES=16", ("VOICES", "16"))]
+)
+def test_a_define_is_a_name_and_a_value_one_unless_given(text, expected):
+    assert parse_define(text) == expected
+
+
+@pytest.mark.parametrize("text", ["", "=3", "LOG=", "2X", "A B"])
+def test_a_malformed_define_is_refused(text):
+    with pytest.raises(SystemExit, match="NAME or NAME=VALUE"):
+        parse_define(text)

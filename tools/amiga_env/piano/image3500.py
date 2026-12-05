@@ -13,6 +13,10 @@ cylinders 0 and 1.
 
 The image holds the samples (Salamander, CC BY 3.0) and the scores (MAESTRO,
 CC BY-NC-SA 4.0): it goes under build/, and is never committed.
+
+`write_drawer` writes the same files into a host folder for a Workbench
+system to hold as a drawer (`amiga-env piano3500-drawer`), with no
+S/Startup-Sequence and the player under a name of the caller's choosing.
 """
 
 import math
@@ -88,6 +92,24 @@ def build(recipe_path: Path, image: Path | None = None) -> Path:
         amigafs.format_partition(image, "DH0", LABEL, tree, DOS1)
         shutil.copyfile(tree / run3500.CREDITS, image.with_name("Credits"))
     return image
+
+
+def program_name(name: str) -> str:
+    """An AmigaDOS file name for the player: 1 to 30 characters, no '/' or ':'."""
+    if not name or len(name) > 30 or any(c in name for c in "/:") or not name.isprintable():
+        raise SystemExit(f"a program name is 1 to 30 characters with no '/' or ':', not {name!r}")
+    return name
+
+
+def write_drawer(recipe_path: Path, out: Path, name: str = run3500.PROGRAM) -> Path:
+    """The image's files in `out`, which is replaced, for a Workbench drawer: no
+    S/Startup-Sequence, and the player as `name`."""
+    program = program_name(name)
+    recipe = build3500.load_recipe(recipe_path)
+    piano = build3500.make_piano(recipe)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    run3500.write_files(recipe, piano, out, None, log=False, program=program)
+    return out
 
 
 A3000_SCSI = "scsi0_a3000"  # Amiberry's A3000 SCSI controller, which the ROM's scsi.device drives

@@ -34,7 +34,9 @@ These bite on any machine running Kickstart 1.2 or 1.3:
 - Floppies must be OFS with the 1.x bootblock. `amiga-env adf` and
   `bootdisk` write that bootblock (xdftool `boot install boot1x`).
 - Executables must use the 1.x hunk format: `vasm -kick1hunks`.
-  `amiga-env asm` sets it.
+  `amiga-env asm` sets it. Its `-I DIR` and `-D NAME[=VALUE]` options,
+  each repeatable, pass include folders (for INCBIN too) and symbols to
+  vasm.
 - Only library functions up to V33 (1.2) or V34 (1.3) exist.
 - A program can run by name from the root of the boot floppy; no `C:`
   directory is needed on the disk.

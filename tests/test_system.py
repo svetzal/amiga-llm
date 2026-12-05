@@ -252,6 +252,92 @@ class TestLayerOptions:
         assert personal_paths(rec) == ("S/mui.key",)
 
 
+PROJECT = """
+[[layer]]
+type = "project"
+files = { "build/woc/Slides" = "WOC/Slides", "build/woc/Piano" = "WOC/Piano" }
+"""
+
+
+class TestProjectLayer:
+    @pytest.fixture
+    def products(self, project):
+        woc = project / "build" / "woc"
+        (woc / "Piano" / "scores").mkdir(parents=True)
+        (woc / "Slides").write_bytes(b"\x00\x00\x03\xf3slides")
+        (woc / "Piano" / "player").write_bytes(b"\x00\x00\x03\xf3player")
+        (woc / "Piano" / "scores" / "index").write_text("bwv846 Prelude\n")
+        return woc
+
+    def test_it_copies_build_products_into_the_system(self, project, products):
+        _recipe(project, BASE + PROJECT)
+
+        tree = system.build("t")
+
+        assert (tree / "WOC" / "Slides").read_bytes() == b"\x00\x00\x03\xf3slides"
+        assert (tree / "WOC" / "Piano" / "player").is_file()
+        assert (tree / "WOC" / "Piano" / "scores" / "index").read_text() == "bwv846 Prelude\n"
+
+    def test_its_programs_get_no_sidecar_so_they_keep_the_defaults(self, project, products):
+        _recipe(project, BASE + PROJECT)
+
+        tree = system.build("t")
+
+        assert not system.sidecar(tree / "WOC" / "Slides").exists()
+        assert not system.sidecar(tree / "WOC" / "Piano" / "player").exists()
+
+    def test_a_sidecar_beside_a_product_comes_with_it(self, project, products):
+        system.sidecar(products / "Slides").write_text("----rwed 2026-12-05 10:00:00.00\n")
+        _recipe(project, BASE + PROJECT)
+
+        tree = system.build("t")
+
+        assert _sidecar(tree / "WOC" / "Slides").startswith("----rwed 2026-12-05 10:00:00.00")
+
+    def test_a_rebuilt_product_rebuilds_its_layer(self, project, products, capsys):
+        _recipe(project, BASE + PROJECT)
+        tree = system.build("t")
+        capsys.readouterr()
+        (products / "Piano" / "scores" / "index").write_text("bwv846 Prelude in C\n")
+
+        system.build("t")
+
+        assert "layer  3 project" in capsys.readouterr().out
+        assert (tree / "WOC" / "Piano" / "scores" / "index").read_text().endswith("in C\n")
+
+    def test_an_unchanged_product_builds_nothing(self, project, products, capsys):
+        _recipe(project, BASE + PROJECT)
+        system.build("t")
+        capsys.readouterr()
+
+        system.build("t")
+
+        assert "up to date" in capsys.readouterr().out
+
+    def test_a_missing_product_is_named(self, project):
+        _recipe(project, BASE + PROJECT)
+
+        with pytest.raises(SystemExit, match="build/woc/Slides is missing"):
+            system.build("t")
+
+    def test_list_reports_a_missing_product_without_failing(self, project, capsys):
+        _recipe(project, BASE + PROJECT)
+
+        system.list_systems()
+
+        assert "not buildable" in capsys.readouterr().out
+
+    def test_a_link_out_of_the_project_is_refused(self, project, tmp_path_factory):
+        outside = tmp_path_factory.mktemp("outside") / "Slides"
+        outside.write_text("not ours")
+        (project / "build").mkdir()
+        (project / "build" / "Slides").symlink_to(outside)
+        _recipe(project, '[[layer]]\ntype = "project"\nfiles = { "build/Slides" = "Slides" }\n')
+
+        with pytest.raises(SystemExit, match="outside the project"):
+            system.build("t")
+
+
 class TestOpeningMedia:
     def test_an_adf_opens_as_its_files_with_its_volume_name(self, project):
         tree, label = system.open_file(project / "media" / "adf" / "wb.adf")

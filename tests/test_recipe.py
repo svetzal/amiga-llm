@@ -5,6 +5,7 @@ from amiga_env.recipe import (
     File,
     MediaRef,
     Plan,
+    Project,
     Unpack,
     describe,
     fingerprints,
@@ -73,6 +74,36 @@ class TestParsing:
         recipe = parse("x", _one_layer('type = "copy"\nmedia = "mui/mui.key"\nfiles = {k = "S/k"}'))
 
         assert recipe.layers[0].source == MediaRef("mui/mui.key")
+
+    def test_a_project_layer_names_project_paths_and_system_paths(self):
+        recipe = parse(
+            "x",
+            _one_layer(
+                'type = "project"\n'
+                'files = { "build/woc/Slides" = "WOC/Slides", "./build/woc/Piano" = "WOC/Piano" }'
+            ),
+        )
+
+        assert recipe.layers == (
+            Project((("build/woc/Slides", "WOC/Slides"), ("build/woc/Piano", "WOC/Piano"))),
+        )
+        assert describe(recipe.layers[0]) == "project 2 path(s) from the project"
+        assert media_refs(recipe.layers[0]) == ()
+
+    @pytest.mark.parametrize(
+        ("files", "message"),
+        [
+            ('{ "/tmp/Slides" = "WOC/Slides" }', "inside the project"),
+            ('{ "../other/Slides" = "WOC/Slides" }', "inside the project"),
+            ('{ "build/../../Slides" = "WOC/Slides" }', "inside the project"),
+            ('{ "." = "WOC" }', "inside the project"),
+            ('{ "build/Slides" = "/WOC/Slides" }', "relative path"),
+            ("{}", "files is a table"),
+        ],
+    )
+    def test_a_project_layer_stays_inside_the_project(self, files, message):
+        with pytest.raises(SystemExit, match=message):
+            parse("x", _one_layer(f'type = "project"\nfiles = {files}'))
 
     @pytest.mark.parametrize(
         ("text", "message"),

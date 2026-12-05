@@ -12,6 +12,7 @@ from . import (
     amiberry,
     assemble,
     export,
+    font,
     guard,
     home,
     init,
@@ -88,6 +89,31 @@ def build_parser() -> tuple[argparse.ArgumentParser, argparse._SubParsersAction]
     asm = sub.add_parser("asm", help="assemble 68000 source into a Kickstart 1.2 executable")
     asm.add_argument("source", type=Path)
     asm.add_argument("-o", "--output", type=Path, help="default: build/<source name>")
+    asm.add_argument(
+        "-I",
+        dest="include",
+        action="append",
+        type=Path,
+        default=[],
+        metavar="DIR",
+        help="search DIR for INCLUDE and INCBIN files; repeat for more",
+    )
+    asm.add_argument(
+        "-D",
+        dest="defines",
+        action="append",
+        type=assemble.parse_define,
+        default=[],
+        metavar="NAME[=VALUE]",
+        help="set a symbol, 1 unless VALUE is given; repeat for more",
+    )
+
+    glyphs = sub.add_parser(
+        "font", help="convert a TrueType font into a 2-bit planar glyph set for INCBIN"
+    )
+    glyphs.add_argument("source", type=Path, metavar="SOURCE.ttf")
+    glyphs.add_argument("size", type=int, metavar="SIZE", help="pixels")
+    glyphs.add_argument("out", type=Path, metavar="OUT.fnt")
 
     disk = sub.add_parser("adf", help="write a bootable Kickstart 1.2 floppy holding FILEs")
     disk.add_argument("image", type=Path, metavar="OUT.adf")
@@ -161,6 +187,13 @@ def build_parser() -> tuple[argparse.ArgumentParser, argparse._SubParsersAction]
     image3500.add_argument(
         "--boot", action="store_true", help="then boot it headless and screenshot the screen"
     )
+    drawer3500 = sub.add_parser(
+        "piano3500-drawer",
+        help="write the A3500 piano's files into OUT_DIR for a Workbench drawer (no startup)",
+    )
+    drawer3500.add_argument("recipe", type=Path, metavar="RECIPE.toml")
+    drawer3500.add_argument("out", type=Path, metavar="OUT_DIR", help="replaced if it exists")
+    drawer3500.add_argument("--name", default="player", help="the player's file name; player")
     run3500 = sub.add_parser(
         "piano3500-run",
         help="boot the A3500 with the 68030 piano player, play PIECEs, "
@@ -326,8 +359,12 @@ COMMANDS = {
     "guard": lambda args: guard.run(project.root()),
     "toolchain": lambda args: toolchain.install_all(args.force),
     "asm": lambda args: assemble.assemble(
-        args.source, args.output or assemble.outputs(args.source)[0]
+        args.source,
+        args.output or assemble.outputs(args.source)[0],
+        args.include,
+        dict(args.defines),
     ),
+    "font": lambda args: font.write(args.source, args.size, args.out),
     "adf": lambda args: adf.make_adf(args.image, args.files, args.startup, args.label),
     "bootdisk": lambda args: assemble.bootdisk(args.source),
     "system": lambda args: _system(args),
@@ -336,6 +373,7 @@ COMMANDS = {
     "piano3500": lambda args: _piano3500(args.recipe),
     "piano3500-run": lambda args: _piano3500_run(args),
     "piano3500-image": lambda args: _piano3500_image(args),
+    "piano3500-drawer": lambda args: _piano3500_drawer(args),
     "piano-disk": lambda args: _piano_disk(args.recipe, args.out),
     "piano-survey": lambda args: _piano_survey(args),
     "piano-run": lambda args: _piano_run(args),
@@ -443,6 +481,13 @@ def _piano3500_image(args: argparse.Namespace) -> None:
             f"largest block {found['fast_largest_before']:,}; with the screen up: "
             f"{found['fast_free_after']:,} free, largest block {found['fast_largest_after']:,}"
         )
+
+
+def _piano3500_drawer(args: argparse.Namespace) -> None:
+    from .piano import image3500
+
+    out = image3500.write_drawer(args.recipe, args.out, args.name)
+    print(f"drawer    {out}: {', '.join(sorted(p.name for p in out.iterdir()))}")
 
 
 def _piano3500_run(args: argparse.Namespace) -> int:
@@ -772,9 +817,13 @@ def _machines_report() -> bool:
         print(line)
     for name, machine in machines.items():
         if machine.system is not None:
-            built = system.built_layers(machine.system) == system.fingerprints(
-                system.load(machine.system)
-            )
+            try:
+                built = system.built_layers(machine.system) == system.fingerprints(
+                    system.load(machine.system)
+                )
+            except SystemExit as error:  # an input is missing, such as a build product
+                print(f"{name:<9} {'system':<9} {machine.system} NOT BUILDABLE: {error}")
+                continue
             state = (
                 "built" if built else f"NOT BUILT; run `amiga-env system build {machine.system}`"
             )

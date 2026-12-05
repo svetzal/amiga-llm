@@ -65,3 +65,14 @@ def test_each_edition_has_its_own_image():
 
     assert (a3000.parent.name, edition16k.parent.name) == ("piano3500", "piano3500-16k")
     assert a3000.name == edition16k.name == "piano3500.hdf"
+
+
+@pytest.mark.parametrize("name", ["player", "Piano", "A3500 Piano"])
+def test_a_drawers_player_takes_an_amigados_name(name):
+    assert image3500.program_name(name) == name
+
+
+@pytest.mark.parametrize("name", ["", "s/player", "DH0:player", "x" * 31, "a\nb"])
+def test_a_name_amigados_cannot_hold_is_refused(name):
+    with pytest.raises(SystemExit, match="1 to 30 characters"):
+        image3500.program_name(name)

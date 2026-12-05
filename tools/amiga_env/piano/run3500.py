@@ -353,17 +353,25 @@ def screen_data(recipe: build3500.Recipe, data: Path) -> Path:
 
 
 def write_files(
-    recipe: build3500.Recipe, piano: build3500.Piano, folder: Path, startup: str, log: bool
+    recipe: build3500.Recipe,
+    piano: build3500.Piano,
+    folder: Path,
+    startup: str | None,
+    log: bool,
+    program: str = PROGRAM,
 ) -> None:
-    """Everything the player needs, in a folder it runs from (and boots from)."""
+    """Everything the player needs, in a folder it runs from (and boots from, given
+    a `startup` sequence; with None there is no S/ drawer). The player is `program`."""
     if not recipe.player:
         raise SystemExit("the recipe names no player (player = ...)")
     if folder.exists():
         shutil.rmtree(folder)
-    for sub in ("S", "scores", *(["logs"] if log else [])):
+    subs = (*(["S"] if startup is not None else []), "scores", *(["logs"] if log else []))
+    for sub in subs:
         (folder / sub).mkdir(parents=True)
     mixing = piano.mix_samples()
-    (folder / "S" / "Startup-Sequence").write_text(startup, encoding="ascii")
+    if startup is not None:
+        (folder / "S" / "Startup-Sequence").write_text(startup, encoding="ascii")
     (folder / "piano.tab").write_bytes(m68k3500.tables_bytes(piano.instrument, mixing))
     (folder / "samples.bin").write_bytes(m68k3500.samples_bytes(mixing))
     data = project.root() / recipe.out / "m68030"
@@ -379,7 +387,7 @@ def write_files(
     for piece in recipe.pieces:
         perf = score.performance(score.read_midi(media / piece.midi))
         (folder / "scores" / f"{piece.name}.score").write_bytes(score.encode(perf.events))
-    assemble.assemble(project.root() / recipe.player, folder / PROGRAM, [data], defines(log=log))
+    assemble.assemble(project.root() / recipe.player, folder / program, [data], defines(log=log))
 
 
 def model_logs(

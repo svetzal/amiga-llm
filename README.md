@@ -105,9 +105,10 @@ The A3000 also has a development machine: AmigaOS 3.2 with SAS/C 6.50,
 Commodore's 3.1 Developer Update and MUI 3.8, built into a host folder that
 boots as `DH0:`, with `work/` as `Work:`. A system is a recipe in
 `systems/NAME.toml`: ordered layers that unpack or copy from disks and
-archives in `media/`, write files, or run an AmigaDOS script once on the
-emulated machine (SAS/C installs that way). A rebuild applies only what
-changed.
+archives in `media/`, copy what the project builds (a `project` layer:
+`files = { "build/woc/Slides" = "WOC/Slides" }`), write files, or run an
+AmigaDOS script once on the emulated machine (SAS/C installs that way). A
+rebuild applies only what changed, including a rebuilt program.
 
 ```sh
 make system                    # = amiga-env system build a3000-dev, about a minute the first time
@@ -131,8 +132,13 @@ uv run amiga-env a500 build/hello.adf -G   # boot it, no GUI
 `uv run amiga-env bootdisk prog.s` does the same for any one-file program:
 it writes `build/prog` and a bootable `build/prog.adf` whose
 startup-sequence runs it. `amiga-env asm` and `amiga-env adf` are the two
-halves. The disk is OFS with the Kickstart 1.x bootblock. See
-[`research/toolchain.md`](research/toolchain.md).
+halves; `asm` takes `-I DIR` (search DIR for INCLUDE and INCBIN files) and
+`-D NAME[=VALUE]`, each repeatable. The disk is OFS with the Kickstart 1.x
+bootblock. See [`research/toolchain.md`](research/toolchain.md).
+
+`amiga-env font SOURCE.ttf SIZE OUT.fnt` converts a TrueType font into a
+2-bit anti-aliased planar glyph set for a 68000 program to INCBIN (the
+format is in `tools/amiga_env/font.py`).
 
 `make piano` (`amiga-env piano examples/piano/piano.toml`) builds EXP-004's
 Paula piano on the host: 8-bit samples with loops from the Salamander SFZ,
@@ -187,6 +193,9 @@ list, gold line, scopes, rotation and keys) and plays through its checks.
 `make piano3500-image` writes `build/piano3500/piano3500.hdf`, a hard-disk
 image for a BlueSCSI that boots an A3000-family machine with Kickstart 2.04
 straight into the piano, and boots it in the emulator to check it.
+`amiga-env piano3500-drawer RECIPE.toml OUT_DIR [--name NAME]` writes the
+same files into a folder for a Workbench drawer, with no startup-sequence
+and the player named NAME (`player` unless told).
 `make piano3500-video` (`amiga-env piano3500-video
 examples/piano3500/piano.toml`) is `piano-video` for that image: it boots a
 copy on the `a3500` machine's SCSI controller through the libretro core,
