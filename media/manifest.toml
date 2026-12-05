@@ -573,3 +573,17 @@ sha256 = "1c8619ea6d253cb1af0d23f7fb9fc959057e12f1d99b5b13cb6489c1e169d649"
 size = 119168
 licence = "Public Domain (ProTracker 2.3D, per its PT.HELP)"
 optional = true
+
+[[item]]
+dest = "mods/lukhash/mod.lukhash-magnetique"
+source = "collection"
+origin = "Mods/LukHash/mod.lukhash-magnetique"
+licence = "LukHash, Home Arcade bonus MOD, Stacey's purchased copy (do not distribute)"
+optional = true
+
+[[item]]
+dest = "mods/lukhash/mod.lukhash-patch_it"
+source = "collection"
+origin = "Mods/LukHash/mod.lukhash-patch_it"
+licence = "LukHash, Neon Airlines bonus MOD, Stacey's purchased copy (do not distribute)"
+optional = true

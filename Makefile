@@ -124,7 +124,7 @@ woc-piano:
 
 woc: woc-slides woc-piano
 	$(ENV) system build a3500-wb21
-	$(ENV) system export a3500-wb21 build/woc/a3500-woc.hdf --system-size 100 --work-size 100
+	$(ENV) system export a3500-wb21 build/woc/a3500-woc.hdf --system-size 100 --work-size 100 --include-personal
 
 guard:
 	$(ENV) guard

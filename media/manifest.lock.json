@@ -352,6 +352,24 @@
     "licence": "CC BY-NC-SA 4.0 (Google LLC, MAESTRO v3.0.0)",
     "optional": true
   },
+  "mods/lukhash/mod.lukhash-magnetique": {
+    "kind": "file",
+    "sha256": "415a915fcbc44e8a154ae8943cf7f4179c14237decef63313e8925897b58fce6",
+    "size": 126884,
+    "source": "collection",
+    "origin": "Mods/LukHash/mod.lukhash-magnetique",
+    "licence": "LukHash, Home Arcade bonus MOD, Stacey's purchased copy (do not distribute)",
+    "optional": true
+  },
+  "mods/lukhash/mod.lukhash-patch_it": {
+    "kind": "file",
+    "sha256": "52257897ea5c55b815e92e4c908e7aaa99428791a2eac98f9c5ed486ce3373ef",
+    "size": 123286,
+    "source": "collection",
+    "origin": "Mods/LukHash/mod.lukhash-patch_it",
+    "licence": "LukHash, Neon Airlines bonus MOD, Stacey's purchased copy (do not distribute)",
+    "optional": true
+  },
   "mui/README.txt": {
     "kind": "file",
     "sha256": "4509143817f1123642b8e767ecf673acd1289b95fd04122ac44a3e33b44c534e",

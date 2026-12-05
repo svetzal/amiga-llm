@@ -132,6 +132,8 @@ with a WOC drawer for World of Commodore: the slideshow
 piano, each started from its icon, and ProTracker 2.3D (Aminet, public
 domain, a pinned download) in `WOC/ProTracker` with a `WOC/Mods` drawer
 for modules. ProTracker ran on the `a3500-wb21` machine (2026-12-05).
+`WOC/Mods` holds Stacey's two LukHash modules from the `collection` source.
+They are personal layers, so `make woc` exports with `--include-personal`.
 `systems/a3500-wb21.toml` copies them
 from `build/woc/` with a `project` layer. Both programs take Workbench's
 startup message and reply it when they end; the player makes its icon's

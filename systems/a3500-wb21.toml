@@ -111,6 +111,21 @@ exclude = ["PROTRACKER_23D/PT2.3D.DOC.info"]
 type = "dirs"
 paths = ["WOC/Mods"]
 
+# Stacey's two LukHash modules, from the bonus downloads of the albums she
+# bought (Home Arcade and Neon Airlines). They are personal: an export leaves
+# them out unless --include-personal is given, as `make woc` gives it.
+[[layer]]
+type = "copy"
+media = "mods/lukhash/mod.lukhash-magnetique"
+files = { "mod.lukhash-magnetique" = "WOC/Mods/mod.lukhash-magnetique" }
+personal = true
+
+[[layer]]
+type = "copy"
+media = "mods/lukhash/mod.lukhash-patch_it"
+files = { "mod.lukhash-patch_it" = "WOC/Mods/mod.lukhash-patch_it" }
+personal = true
+
 [[layer]]
 type = "amiga"
 name = "woc-icons"
